@@ -59,6 +59,18 @@ class RightToolbar extends Container {
             icon: 'E158'
         });
 
+        const hideSelected = new Button({
+            id: 'right-toolbar-hide-selected',
+            class: 'right-toolbar-button',
+            icon: 'E154' // eye-off icon
+        });
+
+        const showAll = new Button({
+            id: 'right-toolbar-show-all',
+            class: 'right-toolbar-button',
+            icon: 'E153' // eye-on icon
+        });
+
         const options = new Button({
             id: 'right-toolbar-options',
             class: 'right-toolbar-toggle',
@@ -84,6 +96,9 @@ class RightToolbar extends Container {
         this.append(colorPanel);
         this.append(flamePanel);
         this.append(new Element({ class: 'right-toolbar-separator' }));
+        this.append(hideSelected);
+        this.append(showAll);
+        this.append(new Element({ class: 'right-toolbar-separator' }));
         this.append(options);
 
         tooltips.register(ringsModeToggle, localize('tooltip.splat-mode'), 'left');
@@ -92,6 +107,8 @@ class RightToolbar extends Container {
         tooltips.register(cameraReset, localize('tooltip.camera-reset'), 'left');
         tooltips.register(colorPanel, localize('tooltip.color-panel'), 'left');
         tooltips.register(flamePanel, localize('tooltip.flame-panel'), 'left');
+        tooltips.register(hideSelected, localize('tooltip.hide-selected'), 'left');
+        tooltips.register(showAll, localize('tooltip.show-all'), 'left');
         tooltips.register(options, localize('tooltip.view-options'), 'left');
 
         // add event handlers
@@ -105,6 +122,18 @@ class RightToolbar extends Container {
         cameraReset.on('click', () => events.fire('camera.reset'));
         colorPanel.on('click', () => events.fire('colorPanel.toggleVisible'));
         flamePanel.on('click', () => events.fire('flamePanel.toggleVisible'));
+        hideSelected.on('click', () => {
+            const sequenceEditor = (window as any).sequenceEditor;
+            if (sequenceEditor) {
+                sequenceEditor.hideSelectedAcrossSequence();
+            }
+        });
+        showAll.on('click', () => {
+            const sequenceEditor = (window as any).sequenceEditor;
+            if (sequenceEditor) {
+                sequenceEditor.showAllAcrossSequence();
+            }
+        });
         options.on('click', () => events.fire('viewPanel.toggleVisible'));
 
         events.on('camera.mode', (mode: string) => {

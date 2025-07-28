@@ -1,4 +1,5 @@
 import { Events } from './events';
+import { SelectOp, HideSelectionOp, UnhideAllOp } from './edit-ops';
 
 // Magic numbers as constants (following user rules)
 const DEFAULT_FLAME_PARAM_COUNT = 100;
@@ -22,6 +23,7 @@ class FlameManager {
     private flameConfig: FlameConfig | null = null;
     private currentFlameParams: number[] = [];
     private selectedFaces: Set<number> = new Set();
+    private selectedGaussians: Set<number> = new Set(); // Store selected gaussian indices
     private events: Events;
 
     constructor(events: Events) {
@@ -46,6 +48,18 @@ class FlameManager {
         this.events.on('flame.params.reset', (resetParams: number[]) => {
             this.currentFlameParams = [...resetParams];
             this.events.fire('flame.params.updated', this.currentFlameParams);
+        });
+
+        // Listen for frame changes to re-apply FLAME selection
+        this.events.on('timeline.frame', () => {
+            this.reapplyFlameSelectionToCurrentSplat();
+        });
+
+        // Listen for new splats being added to apply stored selection
+        this.events.on('scene.elementAdded', (element: any) => {
+            if (element.type === 'splat' && this.selectedGaussians.size > 0) {
+                setTimeout(() => this.reapplyFlameSelectionToCurrentSplat(), 100);
+            }
         });
     }
 
@@ -102,8 +116,11 @@ class FlameManager {
     private updateGaussianSelectionFromFaces() {
         const gaussianIndices = this.getGaussiansForSelectedFaces();
         
+        // Store the selected gaussians for persistence across frames
+        this.selectedGaussians = new Set(gaussianIndices);
+        
         // Fire event to update gaussian selection
-        // This would integrate with the existing selection system
+        console.log(`FLAME: Face selection changed, mapping to ${gaussianIndices.length} gaussians`);
         this.events.fire('flame.gaussianSelection.changed', gaussianIndices);
     }
 
@@ -162,10 +179,11 @@ class FlameManager {
     }
 
     /**
-     * Clear all face selections
+     * Clear all face selections and stored gaussian selection
      */
     clearFaceSelection() {
         this.selectedFaces.clear();
+        this.selectedGaussians.clear(); // Clear stored gaussian selection too
         this.events.fire('flame.faceSelection.changed', Array.from(this.selectedFaces));
     }
 
@@ -195,6 +213,76 @@ class FlameManager {
      */
     getGaussianToFaceMapping(): { [gaussianIdx: number]: number } {
         return this.flameConfig?.gaussianToFaceMapping || {};
+    }
+
+    /**
+     * Get currently stored gaussian selection (persists across frames)
+     */
+    getStoredGaussianSelection(): number[] {
+        return Array.from(this.selectedGaussians);
+    }
+
+    /**
+     * Re-apply stored FLAME selection to the current splat
+     */
+    private reapplyFlameSelectionToCurrentSplat() {
+        if (this.selectedGaussians.size === 0) {
+            return;
+        }
+
+        // Get current splat
+        const currentSplat = this.events.invoke('selection');
+        if (!currentSplat) {
+            // Try to get any visible splat
+            const splats = this.events.invoke('scene.splats');
+            if (splats && splats.length > 0) {
+                this.applyGaussianSelectionToSplat(splats[0]);
+            }
+        } else {
+            this.applyGaussianSelectionToSplat(currentSplat);
+        }
+    }
+
+    /**
+     * Apply stored gaussian selection to a specific splat
+     */
+    private applyGaussianSelectionToSplat(splat: any) {
+        if (!splat || this.selectedGaussians.size === 0) {
+            return;
+        }
+
+        console.log(`FLAME: Re-applying selection of ${this.selectedGaussians.size} gaussians to new frame`);
+        
+        // Create filter function for the stored gaussian indices
+        const filter = (i: number) => this.selectedGaussians.has(i);
+        
+        // Apply the selection using SelectOp
+        this.events.fire('edit.add', new SelectOp(splat, 'set', filter));
+    }
+
+    /**
+     * Extract FLAME parameters from PLY data
+     */
+    static extractFlameParamsFromPly(plyData: any): number[] {
+        // Look for FLAME parameters in PLY data
+        // This would need to be adapted based on how FLAME params are stored in the PLY
+        const flameParams: number[] = [];
+        
+        // Example: look for flame_param_0, flame_param_1, etc. in PLY properties
+        if (plyData.vertex && plyData.vertex.properties) {
+            const properties = plyData.vertex.properties;
+            
+            for (let i = 0; i < DEFAULT_FLAME_PARAM_COUNT; i++) {
+                const paramName = `flame_param_${i}`;
+                if (properties[paramName] && properties[paramName].length > 0) {
+                    flameParams[i] = properties[paramName][0]; // Take first value if array
+                } else {
+                    flameParams[i] = 0; // Default to 0
+                }
+            }
+        }
+        
+        return flameParams;
     }
 
     /**
@@ -234,31 +322,6 @@ class FlameManager {
             numFaces: configData.num_faces,
             textureSize: configData.texture_size
         };
-    }
-
-    /**
-     * Extract FLAME parameters from PLY data
-     */
-    static extractFlameParamsFromPly(plyData: any): number[] {
-        // Look for FLAME parameters in PLY data
-        // This would need to be adapted based on how FLAME params are stored in the PLY
-        const flameParams: number[] = [];
-        
-        // Example: look for flame_param_0, flame_param_1, etc. in PLY properties
-        if (plyData.vertex && plyData.vertex.properties) {
-            const properties = plyData.vertex.properties;
-            
-            for (let i = 0; i < DEFAULT_FLAME_PARAM_COUNT; i++) {
-                const paramName = `flame_param_${i}`;
-                if (properties[paramName] && properties[paramName].length > 0) {
-                    flameParams[i] = properties[paramName][0]; // Take first value if array
-                } else {
-                    flameParams[i] = 0; // Default to 0
-                }
-            }
-        }
-        
-        return flameParams;
     }
 }
 

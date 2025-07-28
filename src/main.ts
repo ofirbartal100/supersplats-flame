@@ -13,6 +13,7 @@ import { registerRenderEvents } from './render';
 import { Scene } from './scene';
 import { getSceneConfig } from './scene-config';
 import { registerSelectionEvents } from './selection';
+import { SequenceEditor } from './sequence-editor';
 import { Shortcuts } from './shortcuts';
 import { registerTimelineEvents } from './timeline';
 import { BoxSelection } from './tools/box-selection';
@@ -229,6 +230,12 @@ const main = async () => {
         context: maskContext
     };
 
+    // flame manager
+    const flameManager = new FlameManager(events);
+
+    // sequence editor for cross-frame operations
+    const sequenceEditor = new SequenceEditor(events);
+
     // tool manager
     const toolManager = new ToolManager(events);
     toolManager.register('rectSelection', new RectSelection(events, editorUI.toolsContainer.dom));
@@ -243,11 +250,9 @@ const main = async () => {
 
     editorUI.toolsContainer.dom.appendChild(maskCanvas);
 
-    // flame manager
-    const flameManager = new FlameManager(events);
-
     window.scene = scene;
     (window as any).flameManager = flameManager;
+    (window as any).sequenceEditor = sequenceEditor;
 
     registerEditorEvents(events, editHistory, scene);
     registerSelectionEvents(events, scene);

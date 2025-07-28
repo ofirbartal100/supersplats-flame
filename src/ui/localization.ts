@@ -171,6 +171,9 @@ const localizeInit = () => {
                     'tooltip.frame-selection': 'Rechteckselektion ( F )',
                     'tooltip.camera-reset': 'Kamera zurücksetzen',
                     'tooltip.color-panel': 'Farben',
+                    'tooltip.flame-panel': 'FLAME Controls',
+                    'tooltip.hide-selected': 'Hide Selected (All Frames)',
+                    'tooltip.show-all': 'Show All (All Frames)',
                     'tooltip.view-options': 'Anzeige Optionen',
 
                     // Bottom toolbar
@@ -247,7 +250,27 @@ const localizeInit = () => {
                     'timeline.add-key': 'Key hinzufügen',
                     'timeline.remove-key': 'Key entfernen',
                     'timeline.frame-rate': 'Bildrate',
-                    'timeline.total-frames': 'Gesamtanzahl der Frames'
+                    'timeline.total-frames': 'Gesamtanzahl der Frames',
+
+                    // FLAME panel
+                    'flame.title': 'FLAME',
+                    'flame.faceSelection': 'Face Selection',
+                    'flame.faceGroup': 'Face Group',
+                    'flame.faceIndex': 'Face Index',
+                    'flame.selectGroup': 'Select',
+                    'flame.unselectGroup': 'Unselect',
+                    'flame.selectFace': 'Select',
+                    'flame.unselectFace': 'Unselect',
+                    'flame.clearSelection': 'Clear Selection',
+                    'flame.parameters': 'FLAME Parameters',
+                    'flame.param': 'Param',
+                    'flame.resetParams': 'Reset Parameters',
+                    'flame.tooltip.selectGroup': 'Select all faces in the group',
+                    'flame.tooltip.unselectGroup': 'Unselect all faces in the group',
+                    'flame.tooltip.selectFace': 'Select this face index',
+                    'flame.tooltip.unselectFace': 'Unselect this face index',
+                    'flame.tooltip.clearSelection': 'Clear all face selections',
+                    'flame.tooltip.resetParams': 'Reset all FLAME parameters to zero',
                 }
             },
             en: {
@@ -420,6 +443,8 @@ const localizeInit = () => {
                     'tooltip.camera-reset': 'Reset Camera',
                     'tooltip.color-panel': 'Colors',
                     'tooltip.flame-panel': 'FLAME Controls',
+                    'tooltip.hide-selected': 'Hide Selected (All Frames)',
+                    'tooltip.show-all': 'Show All (All Frames)',
                     'tooltip.view-options': 'View Options',
 
                     // Bottom toolbar
@@ -525,7 +550,7 @@ const localizeInit = () => {
                     'flame.tooltip.selectFace': 'Select this face index',
                     'flame.tooltip.unselectFace': 'Unselect this face index',
                     'flame.tooltip.clearSelection': 'Clear all face selections',
-                    'flame.tooltip.resetParams': 'Reset all FLAME parameters to zero'
+                    'flame.tooltip.resetParams': 'Reset all FLAME parameters to zero',
                 }
             },
             fr: {
@@ -688,6 +713,9 @@ const localizeInit = () => {
                     'tooltip.frame-selection': 'Cadrer la sélection ( F )',
                     'tooltip.camera-reset': 'Réinitialiser la caméra',
                     'tooltip.color-panel': 'Couleurs',
+                    'tooltip.flame-panel': 'FLAME Controls',
+                    'tooltip.hide-selected': 'Hide Selected (All Frames)',
+                    'tooltip.show-all': 'Show All (All Frames)',
                     'tooltip.view-options': 'Options d\'affichage',
 
                     // Bottom toolbar
@@ -764,7 +792,27 @@ const localizeInit = () => {
                     'timeline.add-key': 'Ajouter une clé',
                     'timeline.remove-key': 'Supprimer une clé',
                     'timeline.frame-rate': 'Fréquence d\'image',
-                    'timeline.total-frames': 'Nombre total de frames'
+                    'timeline.total-frames': 'Nombre total de frames',
+
+                    // FLAME panel
+                    'flame.title': 'FLAME',
+                    'flame.faceSelection': 'Face Selection',
+                    'flame.faceGroup': 'Face Group',
+                    'flame.faceIndex': 'Face Index',
+                    'flame.selectGroup': 'Select',
+                    'flame.unselectGroup': 'Unselect',
+                    'flame.selectFace': 'Select',
+                    'flame.unselectFace': 'Unselect',
+                    'flame.clearSelection': 'Clear Selection',
+                    'flame.parameters': 'FLAME Parameters',
+                    'flame.param': 'Param',
+                    'flame.resetParams': 'Reset Parameters',
+                    'flame.tooltip.selectGroup': 'Select all faces in the group',
+                    'flame.tooltip.unselectGroup': 'Unselect all faces in the group',
+                    'flame.tooltip.selectFace': 'Select this face index',
+                    'flame.tooltip.unselectFace': 'Unselect this face index',
+                    'flame.tooltip.clearSelection': 'Clear all face selections',
+                    'flame.tooltip.resetParams': 'Reset all FLAME parameters to zero',
                 }
             },
             ja: {
@@ -927,6 +975,9 @@ const localizeInit = () => {
                     'tooltip.frame-selection': '選択をフレームイン ( F )',
                     'tooltip.camera-reset': 'カメラをリセット',
                     'tooltip.color-panel': '色',
+                    'tooltip.flame-panel': 'FLAME Controls',
+                    'tooltip.hide-selected': 'Hide Selected (All Frames)',
+                    'tooltip.show-all': 'Show All (All Frames)',
                     'tooltip.view-options': '表示オプション',
 
                     // Bottom toolbar
@@ -1003,7 +1054,27 @@ const localizeInit = () => {
                     'timeline.add-key': 'キーフレームを追加',
                     'timeline.remove-key': 'キーフレームを削除',
                     'timeline.frame-rate': 'フレームレート',
-                    'timeline.total-frames': '総フレーム数'
+                    'timeline.total-frames': '総フレーム数',
+
+                    // FLAME panel
+                    'flame.title': 'FLAME',
+                    'flame.faceSelection': 'Face Selection',
+                    'flame.faceGroup': 'Face Group',
+                    'flame.faceIndex': 'Face Index',
+                    'flame.selectGroup': 'Select',
+                    'flame.unselectGroup': 'Unselect',
+                    'flame.selectFace': 'Select',
+                    'flame.unselectFace': 'Unselect',
+                    'flame.clearSelection': 'Clear Selection',
+                    'flame.parameters': 'FLAME Parameters',
+                    'flame.param': 'Param',
+                    'flame.resetParams': 'Reset Parameters',
+                    'flame.tooltip.selectGroup': 'Select all faces in the group',
+                    'flame.tooltip.unselectGroup': 'Unselect all faces in the group',
+                    'flame.tooltip.selectFace': 'Select this face index',
+                    'flame.tooltip.unselectFace': 'Unselect this face index',
+                    'flame.tooltip.clearSelection': 'Clear all face selections',
+                    'flame.tooltip.resetParams': 'Reset all FLAME parameters to zero',
                 }
             },
             ko: {
@@ -1165,6 +1236,9 @@ const localizeInit = () => {
                     'tooltip.frame-selection': '프레임 선택 ( F )',
                     'tooltip.camera-reset': '카메라 재설정',
                     'tooltip.color-panel': '색상',
+                    'tooltip.flame-panel': 'FLAME Controls',
+                    'tooltip.hide-selected': 'Hide Selected (All Frames)',
+                    'tooltip.show-all': 'Show All (All Frames)',
                     'tooltip.view-options': '보기 옵션',
 
                     // Bottom toolbar
@@ -1241,7 +1315,27 @@ const localizeInit = () => {
                     'timeline.add-key': '키 추가',
                     'timeline.remove-key': '키 제거',
                     'timeline.frame-rate': '프레임 속도',
-                    'timeline.total-frames': '총 프레임 수'
+                    'timeline.total-frames': '총 프레임 수',
+
+                    // FLAME panel
+                    'flame.title': 'FLAME',
+                    'flame.faceSelection': 'Face Selection',
+                    'flame.faceGroup': 'Face Group',
+                    'flame.faceIndex': 'Face Index',
+                    'flame.selectGroup': 'Select',
+                    'flame.unselectGroup': 'Unselect',
+                    'flame.selectFace': 'Select',
+                    'flame.unselectFace': 'Unselect',
+                    'flame.clearSelection': 'Clear Selection',
+                    'flame.parameters': 'FLAME Parameters',
+                    'flame.param': 'Param',
+                    'flame.resetParams': 'Reset Parameters',
+                    'flame.tooltip.selectGroup': 'Select all faces in the group',
+                    'flame.tooltip.unselectGroup': 'Unselect all faces in the group',
+                    'flame.tooltip.selectFace': 'Select this face index',
+                    'flame.tooltip.unselectFace': 'Unselect this face index',
+                    'flame.tooltip.clearSelection': 'Clear all face selections',
+                    'flame.tooltip.resetParams': 'Reset all FLAME parameters to zero',
                 }
             },
             'zh-CN': {
@@ -1404,6 +1498,9 @@ const localizeInit = () => {
                     'tooltip.frame-selection': '框选 ( F )',
                     'tooltip.camera-reset': '重置相机',
                     'tooltip.color-panel': '颜色',
+                    'tooltip.flame-panel': 'FLAME Controls',
+                    'tooltip.hide-selected': 'Hide Selected (All Frames)',
+                    'tooltip.show-all': 'Show All (All Frames)',
                     'tooltip.view-options': '视图选项',
 
                     // Bottom toolbar
@@ -1480,7 +1577,27 @@ const localizeInit = () => {
                     'timeline.add-key': '添加关键帧',
                     'timeline.remove-key': '删除关键帧',
                     'timeline.frame-rate': '帧率',
-                    'timeline.total-frames': '总帧数'
+                    'timeline.total-frames': '总帧数',
+
+                    // FLAME panel
+                    'flame.title': 'FLAME',
+                    'flame.faceSelection': 'Face Selection',
+                    'flame.faceGroup': 'Face Group',
+                    'flame.faceIndex': 'Face Index',
+                    'flame.selectGroup': 'Select',
+                    'flame.unselectGroup': 'Unselect',
+                    'flame.selectFace': 'Select',
+                    'flame.unselectFace': 'Unselect',
+                    'flame.clearSelection': 'Clear Selection',
+                    'flame.parameters': 'FLAME Parameters',
+                    'flame.param': 'Param',
+                    'flame.resetParams': 'Reset Parameters',
+                    'flame.tooltip.selectGroup': 'Select all faces in the group',
+                    'flame.tooltip.unselectGroup': 'Unselect all faces in the group',
+                    'flame.tooltip.selectFace': 'Select this face index',
+                    'flame.tooltip.unselectFace': 'Unselect this face index',
+                    'flame.tooltip.clearSelection': 'Clear all face selections',
+                    'flame.tooltip.resetParams': 'Reset all FLAME parameters to zero',
                 }
             }
         },

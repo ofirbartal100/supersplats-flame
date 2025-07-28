@@ -47,6 +47,10 @@ const registerPlySequenceEvents = (events: Events) => {
             return;
         }
 
+        // Skip the dirty scene check for animation playback
+        // Users expect animations to play smoothly without interruption
+        // FLAME selections and other edits should persist across frames
+        /*
         // if user changed the scene, confirm
         if (events.invoke('scene.dirty')) {
             const result = await events.invoke('showPopup', {
@@ -62,6 +66,7 @@ const registerPlySequenceEvents = (events: Events) => {
             events.fire('scene.clear');
             sequenceSplat = null;
         }
+        */
 
         sequenceLoading = true;
 

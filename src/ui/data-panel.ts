@@ -158,6 +158,13 @@ class DataPanel extends Panel {
         const selectedValue = dataLabel(controls, localize('data.totals.selected'));
         const hiddenValue = dataLabel(controls, localize('data.totals.hidden'));
         const deletedValue = dataLabel(controls, localize('data.totals.deleted'));
+        
+        // Sequence mask info (only show when sequence is loaded)
+        const sequenceValue = dataLabel(controls, 'Seq. Masks');
+        
+        // Initially hide sequence info - get the parent container that was created by dataLabel
+        const sequenceContainer = sequenceValue.parent;
+        sequenceContainer.hidden = true;
 
         controlsContainer.append(controls);
 
@@ -282,6 +289,20 @@ class DataPanel extends Panel {
                 splat = selection;
                 populateDataSelector(splat);
                 updateHistogram();
+            }
+        });
+
+        // Update sequence mask statistics
+        events.on('sequence.visibilityChanged', () => {
+            const sequenceEditor = (window as any).sequenceEditor;
+            if (sequenceEditor) {
+                const stats = sequenceEditor.getMaskStatistics();
+                if (stats.totalFrames > 0) {
+                    sequenceValue.text = `${stats.framesWithMasks}/${stats.totalFrames}`;
+                    sequenceContainer.hidden = false;
+                } else {
+                    sequenceContainer.hidden = true;
+                }
             }
         });
 

@@ -230,6 +230,12 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
     events.on('flame.gaussianSelection.changed', (gaussianIndices: number[]) => {
         const gaussianSet = new Set(gaussianIndices);
         
+        // Store the selection in FlameManager for persistence across frames
+        const flameManager = (window as any).flameManager;
+        if (flameManager) {
+            flameManager.selectedGaussians = gaussianSet;
+        }
+        
         selectedSplats().forEach((splat) => {
             // Create filter function that returns true for gaussians in the FLAME selection
             const filter = (i: number) => gaussianSet.has(i);
