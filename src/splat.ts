@@ -90,7 +90,7 @@ class Splat extends Element {
         this.numSplats = splatData.numSplats;
 
         this.entity = new Entity('splatEntitiy');
-        this.entity.setEulerAngles(0, 0, 180);
+        // this.entity.setEulerAngles(0, 0, 180);
         this.entity.addComponent('gsplat', { asset });
 
         const instance = this.entity.gsplat.instance;
