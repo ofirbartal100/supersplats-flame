@@ -5,11 +5,12 @@ import { localize } from './localization';
 import { Tooltips } from './tooltips';
 
 const FLAME_PARAM_COUNT = 100; // Common number of FLAME parameters
-const FACE_GROUPS = {
-    'eyes': 'Eyes',
+// Default face groups - will be replaced by loaded configuration
+const DEFAULT_FACE_GROUPS = {
+    'left_eye': 'Left Eye',
+    'right_eye': 'Right Eye',
     'mouth': 'Mouth', 
     'nose': 'Nose',
-    'cheeks': 'Cheeks',
     'forehead': 'Forehead',
     'chin': 'Chin'
 };
@@ -17,7 +18,6 @@ const FACE_GROUPS = {
 class FlamePanel extends Container {
     private flameParams: number[] = new Array(FLAME_PARAM_COUNT).fill(0);
     private faceGroups: { [key: string]: number[] } = {};
-    private selectedFaces: Set<number> = new Set();
     private paramInputs: NumericInput[] = [];
 
     constructor(events: Events, tooltips: Tooltips, args = {}) {
@@ -77,7 +77,7 @@ class FlamePanel extends Container {
 
         const faceGroupSelect = new SelectInput({
             class: 'flame-panel-row-control',
-            options: Object.entries(FACE_GROUPS).map(([key, name]) => ({
+            options: Object.entries(DEFAULT_FACE_GROUPS).map(([key, name]) => ({
                 v: key,
                 t: name
             }))
@@ -213,43 +213,49 @@ class FlamePanel extends Container {
         // event handlers
 
         // face group selection
-        selectGroupButton.on('click', () => {
+        selectGroupButton.on('click', (event: any) => {
             const groupKey = faceGroupSelect.value as string;
-            if (this.faceGroups[groupKey]) {
-                this.faceGroups[groupKey].forEach(faceIdx => {
-                    this.selectedFaces.add(faceIdx);
-                });
-                events.fire('flame.faceSelection.changed', Array.from(this.selectedFaces));
+            const flameManager = (window as any).flameManager;
+            if (flameManager) {
+                // Use shift key to determine if we should add to selection
+                const addToSelection = event?.shiftKey || false;
+                flameManager.selectFaceGroup(groupKey, addToSelection);
             }
         });
 
         unselectGroupButton.on('click', () => {
             const groupKey = faceGroupSelect.value as string;
-            if (this.faceGroups[groupKey]) {
-                this.faceGroups[groupKey].forEach(faceIdx => {
-                    this.selectedFaces.delete(faceIdx);
-                });
-                events.fire('flame.faceSelection.changed', Array.from(this.selectedFaces));
+            const flameManager = (window as any).flameManager;
+            if (flameManager) {
+                flameManager.unselectFaceGroup(groupKey);
             }
         });
 
         // individual face selection
-        selectFaceButton.on('click', () => {
+        selectFaceButton.on('click', (event: any) => {
             const faceIdx = faceIndexInput.value;
-            this.selectedFaces.add(faceIdx);
-            events.fire('flame.faceSelection.changed', Array.from(this.selectedFaces));
+            const flameManager = (window as any).flameManager;
+            if (flameManager) {
+                // Use shift key to determine if we should add to selection
+                const addToSelection = event?.shiftKey || false;
+                flameManager.selectFace(faceIdx, addToSelection);
+            }
         });
 
         unselectFaceButton.on('click', () => {
             const faceIdx = faceIndexInput.value;
-            this.selectedFaces.delete(faceIdx);
-            events.fire('flame.faceSelection.changed', Array.from(this.selectedFaces));
+            const flameManager = (window as any).flameManager;
+            if (flameManager) {
+                flameManager.unselectFace(faceIdx);
+            }
         });
 
         // clear all face selection
         clearSelectionButton.on('click', () => {
-            this.selectedFaces.clear();
-            events.fire('flame.faceSelection.changed', Array.from(this.selectedFaces));
+            const flameManager = (window as any).flameManager;
+            if (flameManager) {
+                flameManager.clearFaceSelection();
+            }
         });
 
         // parameter change handlers
@@ -272,7 +278,19 @@ class FlamePanel extends Container {
         // listen for external updates
         events.on('flame.config.loaded', (config: any) => {
             this.faceGroups = config.faceGroups || {};
-            // update face group dropdown if needed
+            
+            // Update face group dropdown with loaded groups from VertexGroups
+            if (Object.keys(this.faceGroups).length > 0) {
+                const options = Object.entries(this.faceGroups).map(([key, faceIndices]) => ({
+                    v: key,
+                    t: `${key.replace(/_/g, ' ')} (${(faceIndices as number[]).length} faces)`
+                }));
+                
+                faceGroupSelect.options = options;
+                console.log(`Updated face group dropdown with ${options.length} groups from VertexGroups:`, Object.keys(this.faceGroups));
+            } else {
+                console.log('No face groups found in FLAME config, keeping default groups');
+            }
         });
 
         events.on('flame.params.loaded', (params: number[]) => {
@@ -328,7 +346,8 @@ class FlamePanel extends Container {
 
     // public methods for external access
     getSelectedFaces(): number[] {
-        return Array.from(this.selectedFaces);
+        const flameManager = (window as any).flameManager;
+        return flameManager ? flameManager.getSelectedFaces() : [];
     }
 
     getFlameParams(): number[] {

@@ -7,6 +7,9 @@ interface FlameConfig {
     faceGroups: { [groupName: string]: number[] };
     gaussianToFaceMapping: { [gaussianIdx: number]: number };
     parameterNames?: string[];
+    numGaussians?: number;
+    numFaces?: number;
+    textureSize?: number;
 }
 
 interface FlameData {
@@ -51,6 +54,7 @@ class FlameManager {
      */
     loadFlameConfig(config: FlameConfig) {
         this.flameConfig = config;
+        console.log('FLAME Configuration loaded:', config);
         this.events.fire('flame.config.loaded', config);
     }
 
@@ -106,9 +110,14 @@ class FlameManager {
     /**
      * Select faces by face group
      */
-    selectFaceGroup(groupName: string) {
+    selectFaceGroup(groupName: string, addToSelection: boolean = false) {
         if (!this.flameConfig || !this.flameConfig.faceGroups[groupName]) {
             return;
+        }
+
+        // Clear previous selection unless we're adding to it
+        if (!addToSelection) {
+            this.selectedFaces.clear();
         }
 
         const faceIndices = this.flameConfig.faceGroups[groupName];
@@ -134,7 +143,12 @@ class FlameManager {
     /**
      * Select individual face
      */
-    selectFace(faceIdx: number) {
+    selectFace(faceIdx: number, addToSelection: boolean = false) {
+        // Clear previous selection unless we're adding to it
+        if (!addToSelection) {
+            this.selectedFaces.clear();
+        }
+        
         this.selectedFaces.add(faceIdx);
         this.events.fire('flame.faceSelection.changed', Array.from(this.selectedFaces));
     }
@@ -187,10 +201,38 @@ class FlameManager {
      * Parse FLAME configuration from a JSON file
      */
     static parseFlameConfig(configData: any): FlameConfig {
+        // Handle the structure from your Python export code
+        let gaussianToFaceMapping: { [gaussianIdx: number]: number } = {};
+        
+        // Check if the data uses the exported structure (gaussian_to_face_mapping)
+        if (configData.gaussian_to_face_mapping) {
+            // Convert string keys to numbers and values to numbers
+            for (const [gaussianIdxStr, faceId] of Object.entries(configData.gaussian_to_face_mapping)) {
+                const gaussianIdx = parseInt(gaussianIdxStr, 10);
+                gaussianToFaceMapping[gaussianIdx] = faceId as number;
+            }
+        } else if (configData.gaussianToFaceMapping) {
+            // Handle alternative naming convention
+            gaussianToFaceMapping = configData.gaussianToFaceMapping;
+        }
+        
+        // Handle face_groups from Python VertexGroups export
+        let faceGroups: { [groupName: string]: number[] } = {};
+        if (configData.face_groups) {
+            // The face_groups come directly from the VertexGroups class
+            faceGroups = configData.face_groups;
+        } else if (configData.faceGroups) {
+            // Handle alternative naming convention
+            faceGroups = configData.faceGroups;
+        }
+        
         return {
-            faceGroups: configData.faceGroups || {},
-            gaussianToFaceMapping: configData.gaussianToFaceMapping || {},
-            parameterNames: configData.parameterNames || []
+            faceGroups,
+            gaussianToFaceMapping,
+            parameterNames: configData.parameterNames || [],
+            numGaussians: configData.num_gaussians,
+            numFaces: configData.num_faces,
+            textureSize: configData.texture_size
         };
     }
 

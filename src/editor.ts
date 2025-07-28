@@ -226,6 +226,21 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
         });
     });
 
+    // FLAME face-to-gaussian selection
+    events.on('flame.gaussianSelection.changed', (gaussianIndices: number[]) => {
+        const gaussianSet = new Set(gaussianIndices);
+        
+        selectedSplats().forEach((splat) => {
+            // Create filter function that returns true for gaussians in the FLAME selection
+            const filter = (i: number) => gaussianSet.has(i);
+            
+            // Use 'set' operation to replace current selection with FLAME selection
+            events.fire('edit.add', new SelectOp(splat, 'set', filter));
+        });
+        
+        console.log(`FLAME: Selected ${gaussianIndices.length} gaussians based on face selection`);
+    });
+
     const intersectCenters = (splat: Splat, op: 'add'|'remove'|'set', options: any) => {
         const data = scene.dataProcessor.intersect(options, splat);
         const filter = (i: number) => data[i] === 255;

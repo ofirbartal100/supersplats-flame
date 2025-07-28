@@ -6,6 +6,7 @@ import { EditHistory } from './edit-history';
 import { registerEditorEvents } from './editor';
 import { Events } from './events';
 import { initFileHandler } from './file-handler';
+import { FlameManager } from './flame-manager';
 import { registerPlySequenceEvents } from './ply-sequence';
 import { registerPublishEvents } from './publish';
 import { registerRenderEvents } from './render';
@@ -242,7 +243,11 @@ const main = async () => {
 
     editorUI.toolsContainer.dom.appendChild(maskCanvas);
 
+    // flame manager
+    const flameManager = new FlameManager(events);
+
     window.scene = scene;
+    (window as any).flameManager = flameManager;
 
     registerEditorEvents(events, editHistory, scene);
     registerSelectionEvents(events, scene);

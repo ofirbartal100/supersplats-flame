@@ -108,6 +108,29 @@ const loadCameraPoses = async (url: string, filename: string, events: Events) =>
     }
 };
 
+// FLAME config file name as constant
+const FLAME_CONFIG_FILENAME = 'gaussians_flame_config.json';
+
+// Helper function to load FLAME config from file entries
+const loadFlameConfig = async (flameConfigEntry: any, events: Events) => {
+    if (flameConfigEntry) {
+        try {
+            const fileContent = await flameConfigEntry.file.text();
+            const configData = JSON.parse(fileContent);
+            
+            // Get FlameManager from global window object
+            const flameManager = (window as any).flameManager;
+            if (flameManager) {
+                const flameConfig = flameManager.constructor.parseFlameConfig(configData);
+                flameManager.loadFlameConfig(flameConfig);
+                console.log('FLAME config loaded successfully:', FLAME_CONFIG_FILENAME);
+            }
+        } catch (error) {
+            console.error('Error loading FLAME config:', error);
+        }
+    }
+};
+
 // initialize file handler events
 const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement, remoteStorageDetails: RemoteStorageDetails) => {
 
@@ -177,6 +200,14 @@ const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement, 
             return;
         }
 
+        // check for FLAME config file first (global, not sequence-related)
+        const flameConfigEntry = entries.find(entry => 
+            entry.file?.name?.toLowerCase() === FLAME_CONFIG_FILENAME
+        );
+        if (flameConfigEntry) {
+            await loadFlameConfig(flameConfigEntry, events);
+        }
+
         // filter out non supported extensions
         entries = entries.filter((entry) => {
             const name = entry.file?.name;
@@ -194,16 +225,25 @@ const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement, 
         } else {
             // determine if all files share a common filename prefix followed by
             // a frame number, e.g. "frame0001.ply", "frame0002.ply", etc.
+            // exclude FLAME config from sequence detection
             const isSequence = () => {
+                const sequenceEntries = entries.filter(entry => 
+                    entry.file?.name?.toLowerCase() !== FLAME_CONFIG_FILENAME
+                );
+                
+                if (sequenceEntries.length <= 1) {
+                    return false;
+                }
+                
                 // eslint-disable-next-line regexp/no-super-linear-backtracking
                 const regex = /(.*?)(\d+)(?:\.compressed)?\.ply$/;
-                const baseMatch = entries[0].file.name?.toLowerCase().match(regex);
+                const baseMatch = sequenceEntries[0].file.name?.toLowerCase().match(regex);
                 if (!baseMatch) {
                     return false;
                 }
 
-                for (let i = 1; i < entries.length; i++) {
-                    const thisMatch = entries[i].file.name?.toLowerCase().match(regex);
+                for (let i = 1; i < sequenceEntries.length; i++) {
+                    const thisMatch = sequenceEntries[i].file.name?.toLowerCase().match(regex);
                     if (!thisMatch || thisMatch[1] !== baseMatch[1]) {
                         return false;
                     }
@@ -212,12 +252,20 @@ const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement, 
                 return true;
             };
 
-            if (entries.length > 1 && isSequence()) {
-                events.fire('plysequence.setFrames', entries.map(e => e.file));
+            if (isSequence()) {
+                // only use files that are not the FLAME config for the sequence
+                const sequenceFiles = entries
+                    .filter(entry => entry.file?.name?.toLowerCase() !== FLAME_CONFIG_FILENAME)
+                    .map(e => e.file);
+                events.fire('plysequence.setFrames', sequenceFiles);
                 events.fire('timeline.frame', 0);
             } else {
                 for (let i = 0; i < entries.length; i++) {
                     const entry = entries[i];
+                    // skip FLAME config file as it's already loaded
+                    if (entry.file?.name?.toLowerCase() === FLAME_CONFIG_FILENAME) {
+                        continue;
+                    }
                     const url = URL.createObjectURL(entry.file);
                     await handleImport(url, entry.filename);
                     URL.revokeObjectURL(url);
@@ -289,6 +337,9 @@ const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement, 
                         const file = await value.getFile();
                         if (file.name.toLowerCase().endsWith('.ply')) {
                             files.push(file);
+                        }
+                        if (file.name.toLowerCase() === FLAME_CONFIG_FILENAME) {
+                             await loadFlameConfig({ file }, events);
                         }
                     }
                 }
