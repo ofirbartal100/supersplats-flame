@@ -53,6 +53,12 @@ class RightToolbar extends Container {
             class: 'right-toolbar-toggle'
         });
 
+        const flamePanel = new Button({
+            id: 'right-toolbar-flame-panel',
+            class: 'right-toolbar-toggle',
+            icon: 'E158'
+        });
+
         const options = new Button({
             id: 'right-toolbar-options',
             class: 'right-toolbar-toggle',
@@ -76,6 +82,7 @@ class RightToolbar extends Container {
         this.append(cameraFrameSelection);
         this.append(cameraReset);
         this.append(colorPanel);
+        this.append(flamePanel);
         this.append(new Element({ class: 'right-toolbar-separator' }));
         this.append(options);
 
@@ -84,6 +91,7 @@ class RightToolbar extends Container {
         tooltips.register(cameraFrameSelection, localize('tooltip.frame-selection'), 'left');
         tooltips.register(cameraReset, localize('tooltip.camera-reset'), 'left');
         tooltips.register(colorPanel, localize('tooltip.color-panel'), 'left');
+        tooltips.register(flamePanel, localize('tooltip.flame-panel'), 'left');
         tooltips.register(options, localize('tooltip.view-options'), 'left');
 
         // add event handlers
@@ -96,6 +104,7 @@ class RightToolbar extends Container {
         cameraFrameSelection.on('click', () => events.fire('camera.focus'));
         cameraReset.on('click', () => events.fire('camera.reset'));
         colorPanel.on('click', () => events.fire('colorPanel.toggleVisible'));
+        flamePanel.on('click', () => events.fire('flamePanel.toggleVisible'));
         options.on('click', () => events.fire('viewPanel.toggleVisible'));
 
         events.on('camera.mode', (mode: string) => {
@@ -110,6 +119,10 @@ class RightToolbar extends Container {
 
         events.on('colorPanel.visible', (visible: boolean) => {
             colorPanel.class[visible ? 'add' : 'remove']('active');
+        });
+
+        events.on('flamePanel.visible', (visible: boolean) => {
+            flamePanel.class[visible ? 'add' : 'remove']('active');
         });
 
         events.on('viewPanel.visible', (visible: boolean) => {

@@ -419,6 +419,7 @@ const localizeInit = () => {
                     'tooltip.frame-selection': 'Frame Selection ( F )',
                     'tooltip.camera-reset': 'Reset Camera',
                     'tooltip.color-panel': 'Colors',
+                    'tooltip.flame-panel': 'FLAME Controls',
                     'tooltip.view-options': 'View Options',
 
                     // Bottom toolbar
@@ -504,7 +505,27 @@ const localizeInit = () => {
                     'timeline.add-key': 'Add Key',
                     'timeline.remove-key': 'Remove Key',
                     'timeline.frame-rate': 'Frame Rate',
-                    'timeline.total-frames': 'Total Frames'
+                    'timeline.total-frames': 'Total Frames',
+
+                    // FLAME panel
+                    'flame.title': 'FLAME',
+                    'flame.faceSelection': 'Face Selection',
+                    'flame.faceGroup': 'Face Group',
+                    'flame.faceIndex': 'Face Index',
+                    'flame.selectGroup': 'Select',
+                    'flame.unselectGroup': 'Unselect',
+                    'flame.selectFace': 'Select',
+                    'flame.unselectFace': 'Unselect',
+                    'flame.clearSelection': 'Clear Selection',
+                    'flame.parameters': 'FLAME Parameters',
+                    'flame.param': 'Param',
+                    'flame.resetParams': 'Reset Parameters',
+                    'flame.tooltip.selectGroup': 'Select all faces in the group',
+                    'flame.tooltip.unselectGroup': 'Unselect all faces in the group',
+                    'flame.tooltip.selectFace': 'Select this face index',
+                    'flame.tooltip.unselectFace': 'Unselect this face index',
+                    'flame.tooltip.clearSelection': 'Clear all face selections',
+                    'flame.tooltip.resetParams': 'Reset all FLAME parameters to zero'
                 }
             },
             fr: {
