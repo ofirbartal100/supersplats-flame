@@ -293,16 +293,17 @@ class DataPanel extends Panel {
         });
 
         // Update sequence mask statistics
-        events.on('sequence.visibilityChanged', () => {
-            const sequenceEditor = (window as any).sequenceEditor;
-            if (sequenceEditor) {
-                const stats = sequenceEditor.getMaskStatistics();
-                if (stats.totalFrames > 0) {
-                    sequenceValue.text = `${stats.framesWithMasks}/${stats.totalFrames}`;
+        events.on('sequence.editApplied', () => {
+            try {
+                const stats = events.invoke('sequenceEditor.getStatistics');
+                if (stats && stats.totalFrames > 0) {
+                    sequenceValue.text = `${stats.framesWithEdits}/${stats.totalFrames}`;
                     sequenceContainer.hidden = false;
                 } else {
                     sequenceContainer.hidden = true;
                 }
+            } catch (error) {
+                sequenceContainer.hidden = true;
             }
         });
 

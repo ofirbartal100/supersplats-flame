@@ -7,13 +7,13 @@ import { registerEditorEvents } from './editor';
 import { Events } from './events';
 import { initFileHandler } from './file-handler';
 import { FlameManager } from './flame-manager';
-import { registerPlySequenceEvents } from './ply-sequence';
+import { registerPreloadedPlySequenceEvents } from './ply-sequence-preloaded';
 import { registerPublishEvents } from './publish';
 import { registerRenderEvents } from './render';
 import { Scene } from './scene';
 import { getSceneConfig } from './scene-config';
 import { registerSelectionEvents } from './selection';
-import { SequenceEditor } from './sequence-editor';
+import { PreloadedSequenceEditor } from './sequence-editor-preloaded';
 import { Shortcuts } from './shortcuts';
 import { registerTimelineEvents } from './timeline';
 import { BoxSelection } from './tools/box-selection';
@@ -234,7 +234,7 @@ const main = async () => {
     const flameManager = new FlameManager(events);
 
     // sequence editor for cross-frame operations
-    const sequenceEditor = new SequenceEditor(events);
+    const sequenceEditor = new PreloadedSequenceEditor(events);
 
     // tool manager
     const toolManager = new ToolManager(events);
@@ -259,7 +259,7 @@ const main = async () => {
     registerTimelineEvents(events);
     registerCameraPosesEvents(events);
     registerTransformHandlerEvents(events);
-    registerPlySequenceEvents(events);
+    registerPreloadedPlySequenceEvents(events);
     registerPublishEvents(events);
     registerDocEvents(scene, events);
     registerRenderEvents(scene, events);

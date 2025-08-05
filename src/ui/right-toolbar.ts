@@ -123,16 +123,12 @@ class RightToolbar extends Container {
         colorPanel.on('click', () => events.fire('colorPanel.toggleVisible'));
         flamePanel.on('click', () => events.fire('flamePanel.toggleVisible'));
         hideSelected.on('click', () => {
-            const sequenceEditor = (window as any).sequenceEditor;
-            if (sequenceEditor) {
-                sequenceEditor.hideSelectedAcrossSequence();
-            }
+            // Use the new event-based API for sequence editing
+            events.invoke('sequenceEditor.hideSelectedAcrossAll');
         });
         showAll.on('click', () => {
-            const sequenceEditor = (window as any).sequenceEditor;
-            if (sequenceEditor) {
-                sequenceEditor.showAllAcrossSequence();
-            }
+            // Use the new event-based API for sequence editing  
+            events.invoke('sequenceEditor.showAllAcrossAll');
         });
         options.on('click', () => events.fire('viewPanel.toggleVisible'));
 

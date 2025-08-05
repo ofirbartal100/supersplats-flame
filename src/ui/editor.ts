@@ -9,6 +9,7 @@ import { ColorPanel } from './color-panel';
 import { ExportPopup } from './export-popup';
 import { ImageSettingsDialog } from './image-settings-dialog';
 import { localize, localizeInit } from './localization';
+import { MemoryMonitor } from './memory-monitor';
 import { Menu } from './menu';
 import { ModeToggle } from './mode-toggle';
 import logo from './playcanvas-logo.png';
@@ -16,7 +17,9 @@ import { Popup, ShowOptions } from './popup';
 import { PublishSettingsDialog } from './publish-settings-dialog';
 import { RightToolbar } from './right-toolbar';
 import { ScenePanel } from './scene-panel';
+import { SequenceEditingPanel } from './sequence-editing-panel';
 import { ShortcutsPopup } from './shortcuts-popup';
+import { SequencePreloadProgress } from './sequence-preload-progress';
 import { Spinner } from './spinner';
 import { TimelinePanel } from './timeline-panel';
 import { Tooltips } from './tooltips';
@@ -121,6 +124,7 @@ class EditorUI {
         const rightToolbar = new RightToolbar(events, tooltips);
         const modeToggle = new ModeToggle(events, tooltips);
         const menu = new Menu(events);
+        const sequenceEditingPanel = new SequenceEditingPanel(events);
 
         canvasContainer.dom.appendChild(canvas);
         canvasContainer.append(appLabel);
@@ -134,6 +138,7 @@ class EditorUI {
         canvasContainer.append(rightToolbar);
         canvasContainer.append(modeToggle);
         canvasContainer.append(menu);
+        canvasContainer.append(sequenceEditingPanel);
 
         // view axes container
         const viewCube = new ViewCube(events);
@@ -176,11 +181,19 @@ class EditorUI {
         // video settings
         const videoSettingsDialog = new VideoSettingsDialog(events);
 
+        // sequence preload progress
+        const sequencePreloadProgress = new SequencePreloadProgress(events);
+
+        // memory monitor
+        const memoryMonitor = new MemoryMonitor(events);
+
         topContainer.append(popup);
         topContainer.append(exportPopup);
         topContainer.append(publishSettingsDialog);
         topContainer.append(imageSettingsDialog);
         topContainer.append(videoSettingsDialog);
+        topContainer.append(sequencePreloadProgress);
+        topContainer.append(memoryMonitor);
 
         appContainer.append(editorContainer);
         appContainer.append(topContainer);
