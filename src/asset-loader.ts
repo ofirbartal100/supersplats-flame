@@ -115,7 +115,8 @@ class AssetLoader {
                     // decompress data on load
                     decompress: true,
                     // disable morton re-ordering when loading animation frames
-                    reorder: !(loadRequest.animationFrame ?? false)
+                    // reorder: !(loadRequest.animationFrame ?? false)
+                    reorder: false
                 }
             );
 

@@ -41,14 +41,14 @@ class SequenceEditingPanel extends Container {
 
         // Hide selected across all frames button
         this.hideButton = new Button({
-            class: 'sequence-edit-button hide-button',
+            class: ['sequence-edit-button', 'hide-button'],
             text: 'Hide Selected (All Frames)',
             enabled: false
         });
 
         // Show all across all frames button
         this.showButton = new Button({
-            class: 'sequence-edit-button show-button',
+            class: ['sequence-edit-button', 'show-button'],
             text: 'Show All (All Frames)',
             enabled: false
         });
