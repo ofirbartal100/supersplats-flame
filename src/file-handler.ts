@@ -12,11 +12,6 @@ import { localize } from './ui/localization';
 // ts compiler and vscode find this type, but eslint does not
 type FilePickerAcceptType = unknown;
 
-interface RemoteStorageDetails {
-    method: string;
-    url: string;
-}
-
 type ExportType = 'ply' | 'splat' | 'viewer';
 
 type FileType = 'ply' | 'compressedPly' | 'splat' | 'htmlViewer' | 'packageViewer';
@@ -40,14 +35,15 @@ const filePickerTypes: { [key: string]: FilePickerAcceptType } = {
             'application/ply': ['.ply']
         }
     },
-    'compressedPly': {
-        description: 'Compressed Gaussian Splat PLY File',
+    'sogs': {
+        description: 'SOGS Scene',
         accept: {
-            'application/ply': ['.ply']
+            'application/x-gaussian-splat': ['.json'],
+            'image/webp': ['.webp']
         }
     },
     'splat': {
-        description: 'Gaussian Splat File',
+        description: 'Splat File',
         accept: {
             'application/x-gaussian-splat': ['.splat']
         }
@@ -66,12 +62,72 @@ const filePickerTypes: { [key: string]: FilePickerAcceptType } = {
     }
 };
 
-let fileHandle: FileSystemFileHandle = null;
+
+// FLAME config file name as constant
+const FLAME_CONFIG_FILENAME = 'gaussians_flame_config.json';
+
+// Helper function to load FLAME config from file entries
+const loadFlameConfig = async (flameConfigEntry: any, events: Events) => {
+    if (flameConfigEntry) {
+        try {
+            const fileContent = await flameConfigEntry.file.text();
+            const configData = JSON.parse(fileContent);
+            
+            // Get FlameManager from global window object
+            const flameManager = (window as any).flameManager;
+            if (flameManager) {
+                const flameConfig = flameManager.constructor.parseFlameConfig(configData);
+                flameManager.loadFlameConfig(flameConfig);
+                console.log('FLAME config loaded successfully:', FLAME_CONFIG_FILENAME);
+            }
+        } catch (error) {
+            console.error('Error loading FLAME config:', error);
+        }
+    }
+};
+
+
+// determine if all files share a common filename prefix followed by
+// a frame number, e.g. "frame0001.ply", "frame0002.ply", etc.
+const isPlySequence = (filenames: string[]) => {
+    
+    if (filenames.length < 2) {
+        return false;
+    }
+
+    // eslint-disable-next-line regexp/no-super-linear-backtracking
+    const regex = /(.*?)(\d+)(?:\.compressed)?\.ply$/;
+    const baseMatch = filenames[0].match(regex);
+    if (!baseMatch) {
+        return false;
+    }
+
+    for (let i = 1; i < filenames.length; i++) {
+        const thisMatch = filenames[i].match(regex);
+        if (!thisMatch || thisMatch[1] !== baseMatch[1]) {
+            return false;
+        }
+    }
+
+    return true;
+};
+
+// sogs comprises a single meta.json file and zero or more .webp files
+const isSogs = (filenames: string[]) => {
+    const count = (extension: string) => filenames.reduce((sum, f) => sum + (f.endsWith(extension) ? 1 : 0), 0);
+    return count('meta.json') === 1;
+};
+
+type ImportFile = {
+    filename: string;
+    url?: string;
+    contents?: File;
+};
 
 const vec = new Vec3();
 
-const loadCameraPoses = async (url: string, filename: string, events: Events) => {
-    const response = await fetch(url);
+const loadCameraPoses = async (file: ImportFile, events: Events) => {
+    const response = new Response(file.contents);
     const json = await response.json();
     if (json.length > 0) {
         // calculate the average position of the camera poses
@@ -98,7 +154,7 @@ const loadCameraPoses = async (url: string, filename: string, events: Events) =>
                 vec.copy(z).mulScalar(dot).add(p);
 
                 events.fire('camera.addPose', {
-                    name: pose.img_name ?? `${filename}_${i}`,
+                    name: pose.img_name ?? `${file.filename}_${i}`,
                     frame: i,
                     position: new Vec3(-p.x, -p.y, p.z),
                     target: new Vec3(-vec.x, -vec.y, vec.z)
@@ -108,67 +164,117 @@ const loadCameraPoses = async (url: string, filename: string, events: Events) =>
     }
 };
 
-// FLAME config file name as constant
-const FLAME_CONFIG_FILENAME = 'gaussians_flame_config.json';
-
-// Helper function to load FLAME config from file entries
-const loadFlameConfig = async (flameConfigEntry: any, events: Events) => {
-    if (flameConfigEntry) {
-        try {
-            const fileContent = await flameConfigEntry.file.text();
-            const configData = JSON.parse(fileContent);
-            
-            // Get FlameManager from global window object
-            const flameManager = (window as any).flameManager;
-            if (flameManager) {
-                const flameConfig = flameManager.constructor.parseFlameConfig(configData);
-                flameManager.loadFlameConfig(flameConfig);
-                console.log('FLAME config loaded successfully:', FLAME_CONFIG_FILENAME);
-            }
-        } catch (error) {
-            console.error('Error loading FLAME config:', error);
-        }
-    }
-};
 
 // initialize file handler events
-const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement, remoteStorageDetails: RemoteStorageDetails) => {
+const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement) => {
 
-    // returns a promise that resolves when the file is loaded
-    const handleImport = async (url: string, filename?: string, animationFrame = false) => {
+    const showLoadEror = async (message: string, filename: string) => {
+        await events.invoke('showPopup', {
+            type: 'error',
+            header: localize('popup.error-loading'),
+            message: `${message} while loading '${filename}'`
+        });
+    };
+
+    // import a single file, .ply, .splat or meta.json
+    const importFile = async (file: ImportFile, animationFrame: boolean) => {
         try {
-            if (!filename) {
-                // extract filename from url if one isn't provided
-                try {
-                    filename = new URL(url, document.baseURI).pathname.split('/').pop();
-                } catch (e) {
-                    filename = url;
-                }
-            }
-
-            const lowerFilename = (filename || url).toLowerCase();
-            if (lowerFilename.endsWith('.ssproj')) {
-                await events.invoke('doc.dropped', new File([await (await fetch(url)).blob()], filename));
-            } else if (lowerFilename.endsWith('.ply') || lowerFilename.endsWith('.splat') || (lowerFilename === 'meta.json')) {
-                const model = await scene.assetLoader.loadModel({ url, filename, animationFrame });
-                scene.add(model);
-                return model;
-            } else if (lowerFilename.endsWith('.json')) {
-                await loadCameraPoses(url, filename, events);
-            } else {
-                throw new Error('Unsupported file type');
-            }
-        } catch (error) {
-            await events.invoke('showPopup', {
-                type: 'error',
-                header: localize('popup.error-loading'),
-                message: `${error.message ?? error} while loading '${filename}'`
+            const model = await scene.assetLoader.loadModel({
+                contents: file.contents,
+                filename: file.filename,
+                url: file.url,
+                animationFrame
             });
+            scene.add(model);
+            return model;
+        } catch (error) {
+            await showLoadEror(error.message ?? error, file.filename);
         }
     };
 
-    events.function('import', (url: string, filename?: string, animationFrame = false) => {
-        return handleImport(url, filename, animationFrame);
+    const importCameraPoses = async (file: ImportFile) => {
+        await loadCameraPoses(file, events);
+    };
+
+    const importSogs = async (files: ImportFile[], animationFrame: boolean) => {
+        const meta = files.findIndex(f => f.filename.toLowerCase() === 'meta.json');
+        const urls = files.map(file => (file.contents && URL.createObjectURL(file.contents)) ?? file.url ?? file.filename);
+
+        const mapUrl = (name: string) => {
+            const lowerName = name.toLowerCase();
+            if (lowerName.endsWith('.webp')) {
+                const idx = files.findIndex(f => f.filename.toLowerCase() === lowerName);
+                if (idx >= 0) {
+                    return urls[idx] ?? files[idx].url ?? files[idx].filename;
+                }
+            }
+            return name;
+        };
+
+        const model = await scene.assetLoader.loadModel({
+            filename: files[meta].filename,
+            url: urls[meta],
+            animationFrame,
+            mapUrl: files.length > 1 ? mapUrl : null
+        });
+
+        urls.forEach(url => URL.revokeObjectURL(url));
+
+        scene.add(model);
+
+        return model;
+    };
+
+    // figure out what the set of files are (ply sequence, document, sogs set, ply) and then import them
+    const importFiles = async (files: ImportFile[], animationFrame = false) => {
+        const filenames = files.map(f => f.filename.toLocaleLowerCase());
+
+        // Check if there's a flame config file in the imported files and load it
+        const flameConfigFile = files.find(f => f.filename.toLowerCase() === FLAME_CONFIG_FILENAME.toLowerCase());
+        if (flameConfigFile) {
+            await loadFlameConfig({ file: flameConfigFile.contents }, events);
+        }
+
+        const result = [];
+
+        if (isPlySequence(filenames)) {
+            // handle ply sequence - only send PLY files, not flame config
+            const plyFiles = files.filter(f => f.filename.toLowerCase().endsWith('.ply'));
+            events.fire('plysequence.setFrames', plyFiles.map(f => f.contents));
+            events.fire('timeline.frame', 0);
+        } else if (isSogs(filenames)) {
+            // import sogs files
+            result.push(await importSogs(files, animationFrame));
+        } else {
+            // check for unrecognized file types
+            for (let i = 0; i < filenames.length; i++) {
+                const filename = filenames[i];
+                if (!filename.endsWith('.ssproj') && !filename.endsWith('.json') && !filename.endsWith('.ply') && !filename.endsWith('.splat')) {
+                    await showLoadEror('Unrecognized file type', filename);
+                    return;
+                }
+            }
+
+            // handle multiple files as independent imports
+            for (let i = 0; i < files.length; i++) {
+                if (filenames[i].endsWith('.ssproj')) {
+                    await events.invoke('doc.load', files[i].contents ?? (await fetch(files[i].url)).arrayBuffer());
+                } else if (filenames[i].endsWith('.json') && filenames[i] !== FLAME_CONFIG_FILENAME.toLowerCase()) {
+                    await importCameraPoses(files[i]);
+                } else if (filenames[i] === FLAME_CONFIG_FILENAME.toLowerCase()) {
+                    // flame config file is already handled above, but this ensures standalone config files work
+                    // (the loading already happened at the start of the function)
+                } else if (filenames[i].endsWith('.ply') || filenames[i].endsWith('.splat')) {
+                    result.push(await importFile(files[i], animationFrame));
+                }
+            }
+        }
+
+        return result;
+    };
+
+    events.function('import', (files: ImportFile[], animationFrame = false) => {
+        return importFiles(files, animationFrame);
     });
 
     // create a file selector element as fallback when showOpenFilePicker isn't available
@@ -177,101 +283,31 @@ const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement, 
         fileSelector = document.createElement('input');
         fileSelector.setAttribute('id', 'file-selector');
         fileSelector.setAttribute('type', 'file');
-        fileSelector.setAttribute('accept', '.ply,.splat');
+        fileSelector.setAttribute('accept', '.ply,.splat,meta.json,.json,.webp,.ssproj');
         fileSelector.setAttribute('multiple', 'true');
 
-        fileSelector.onchange = async () => {
-            const files = fileSelector.files;
-            for (let i = 0; i < files.length; i++) {
+        fileSelector.onchange = () => {
+            const files = [];
+            for (let i = 0; i < fileSelector.files.length; i++) {
                 const file = fileSelector.files[i];
-                const url = URL.createObjectURL(file);
-                await handleImport(url, file.name);
-                URL.revokeObjectURL(url);
+                files.push({
+                    filename: file.name,
+                    contents: file
+                });
             }
+            importFiles(files);
         };
         document.body.append(fileSelector);
     }
 
     // create the file drag & drop handler
-    CreateDropHandler(dropTarget, async (entries, shift) => {
-        // document load, only support a single file drop
-        if (entries.length === 1 && entries[0].file?.name?.toLowerCase().endsWith('.ssproj')) {
-            await events.invoke('doc.dropped', entries[0].file);
-            return;
-        }
-
-        // check for FLAME config file first (global, not sequence-related)
-        const flameConfigEntry = entries.find(entry => 
-            entry.file?.name?.toLowerCase() === FLAME_CONFIG_FILENAME
-        );
-        if (flameConfigEntry) {
-            await loadFlameConfig(flameConfigEntry, events);
-        }
-
-        // filter out non supported extensions
-        entries = entries.filter((entry) => {
-            const name = entry.file?.name;
-            if (!name) return false;
-            const lowerName = name.toLowerCase();
-            return lowerName.endsWith('.ply') || lowerName.endsWith('.splat') || lowerName.endsWith('.json');
-        });
-
-        if (entries.length === 0) {
-            await events.invoke('showPopup', {
-                type: 'error',
-                header: localize('popup.error-loading'),
-                message: localize('popup.drop-files')
-            });
-        } else {
-            // determine if all files share a common filename prefix followed by
-            // a frame number, e.g. "frame0001.ply", "frame0002.ply", etc.
-            // exclude FLAME config from sequence detection
-            const isSequence = () => {
-                const sequenceEntries = entries.filter(entry => 
-                    entry.file?.name?.toLowerCase() !== FLAME_CONFIG_FILENAME
-                );
-                
-                if (sequenceEntries.length <= 1) {
-                    return false;
-                }
-                
-                // eslint-disable-next-line regexp/no-super-linear-backtracking
-                const regex = /(.*?)(\d+)(?:\.compressed)?\.ply$/;
-                const baseMatch = sequenceEntries[0].file.name?.toLowerCase().match(regex);
-                if (!baseMatch) {
-                    return false;
-                }
-
-                for (let i = 1; i < sequenceEntries.length; i++) {
-                    const thisMatch = sequenceEntries[i].file.name?.toLowerCase().match(regex);
-                    if (!thisMatch || thisMatch[1] !== baseMatch[1]) {
-                        return false;
-                    }
-                }
-
-                return true;
+    CreateDropHandler(dropTarget, (entries, shift) => {
+        importFiles(entries.map((e) => {
+            return {
+                filename: e.filename,
+                contents: e.file
             };
-
-            if (isSequence()) {
-                // only use files that are not the FLAME config for the sequence
-                const sequenceFiles = entries
-                    .filter(entry => entry.file?.name?.toLowerCase() !== FLAME_CONFIG_FILENAME)
-                    .map(e => e.file);
-                events.fire('plysequence.setFrames', sequenceFiles);
-                events.fire('timeline.frame', 0);
-            } else {
-                for (let i = 0; i < entries.length; i++) {
-                    const entry = entries[i];
-                    // skip FLAME config file as it's already loaded
-                    if (entry.file?.name?.toLowerCase() === FLAME_CONFIG_FILENAME) {
-                        continue;
-                    }
-                    const url = URL.createObjectURL(entry.file);
-                    await handleImport(url, entry.filename);
-                    URL.revokeObjectURL(url);
-                }
-            }
-        }
+        }));
     });
 
     // get the list of visible splats containing gaussians
@@ -299,21 +335,25 @@ const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement, 
         } else {
             try {
                 const handles = await window.showOpenFilePicker({
-                    id: 'SuperSplatFileOpen',
+                    id: 'SuperSplatFileImport',
                     multiple: true,
-                    types: [filePickerTypes.ply, filePickerTypes.splat]
+                    types: [
+                        filePickerTypes.ply,
+                        filePickerTypes.splat,
+                        filePickerTypes.sogs
+                    ]
                 });
-                for (let i = 0; i < handles.length; i++) {
-                    const handle = handles[i];
-                    const file = await handle.getFile();
-                    const url = URL.createObjectURL(file);
-                    await handleImport(url, file.name);
-                    URL.revokeObjectURL(url);
 
-                    if (i === 0) {
-                        fileHandle = handle;
-                    }
+                const files = [];
+                for (let i = 0; i < handles.length; i++) {
+                    files.push({
+                        filename: handles[i].name,
+                        contents: await handles[i].getFile()
+                    });
                 }
+
+                importFiles(files);
+
             } catch (error) {
                 if (error.name !== 'AbortError') {
                     console.error(error);

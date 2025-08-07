@@ -209,6 +209,9 @@ const localizeInit = () => {
                     'export.ply-compress': 'PLY komprimieren',
                     'export.splats-select': 'Splats',
                     'export.splats-select.all': 'Alle Splats',
+                    'export.format': 'Format',
+                    'export.format-compressed-ply': 'Komprimiertes PLY',
+                    'export.format-sogs': 'SOGS',
 
                     // Cursor
                     'cursor.click-to-copy': 'Klicken zum kopieren',
@@ -295,6 +298,8 @@ const localizeInit = () => {
                     'render.video': 'Video...',
                     'render.ok': 'Render',
                     'render.cancel': 'Cancel',
+                    'render.render-video': 'Render Video',
+                    'render.rendering': 'Rendering Frames...',
 
                     // Selection menu
                     'select': 'Select',
@@ -480,6 +485,9 @@ const localizeInit = () => {
                     'export.ply-compress': 'Compress PLY',
                     'export.splats-select': 'Splats',
                     'export.splats-select.all': 'All Splats',
+                    'export.format': 'File Format',
+                    'export.format-compressed-ply': 'Compressed PLY',
+                    'export.format-sogs': 'SOGS',
 
                     // Cursor
                     'cursor.click-to-copy': 'Click to copy',
@@ -504,6 +512,8 @@ const localizeInit = () => {
                     'publish.succeeded': 'PUBLISH SUCCEEDED',
                     'publish.message': 'Use the link below to access your scene.',
                     'publish.please-log-in': 'Publishing to PlayCanvas requires a user account. Please log in and try again.',
+                    'publish.converting': 'Converting...',
+                    'publish.uploading': 'Uploading...',
 
                     // Image Settings Dialog
                     'image.header': 'IMAGE SETTINGS',
@@ -751,6 +761,9 @@ const localizeInit = () => {
                     'export.ply-compress': 'Compresser PLY',
                     'export.splats-select': 'Splats',
                     'export.splats-select.all': 'Tous les Splats',
+                    'export.format': 'Format de fichier',
+                    'export.format-compressed-ply': 'PLY compressé',
+                    'export.format-sogs': 'SOGS',
 
                     // Cursor
                     'cursor.click-to-copy': 'Cliquez pour copier',
@@ -1013,6 +1026,9 @@ const localizeInit = () => {
                     'export.ply-compress': 'PLYを圧縮',
                     'export.splats-select': 'Splat',
                     'export.splats-select.all': 'すべてのSplat',
+                    'export.format': 'ファイル形式',
+                    'export.format-compressed-ply': '圧縮PLY',
+                    'export.format-sogs': 'SOGS',
 
                     // Cursor
                     'cursor.click-to-copy': 'クリックしてコピー',
@@ -1274,6 +1290,9 @@ const localizeInit = () => {
                     'export.ply-compress': 'PLY 압축',
                     'export.splats-select': 'Splat',
                     'export.splats-select.all': '모든 Splat',
+                    'export.format': '파일 형식',
+                    'export.format-compressed-ply': '압축된 PLY',
+                    'export.format-sogs': 'SOGS',
 
                     // Cursor
                     'cursor.click-to-copy': '클릭하여 복사',
@@ -1536,6 +1555,9 @@ const localizeInit = () => {
                     'export.ply-compress': '压缩PLY',
                     'export.splats-select': 'Splat',
                     'export.splats-select.all': '所有Splat',
+                    'export.format': '文件格式',
+                    'export.format-compressed-ply': '压缩 PLY',
+                    'export.format-sogs': 'SOGS',
 
                     // Cursor
                     'cursor.click-to-copy': '点击复制',
