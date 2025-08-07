@@ -90,7 +90,6 @@ const loadFlameConfig = async (flameConfigEntry: any, events: Events) => {
 // determine if all files share a common filename prefix followed by
 // a frame number, e.g. "frame0001.ply", "frame0002.ply", etc.
 const isPlySequence = (filenames: string[]) => {
-    
     if (filenames.length < 2) {
         return false;
     }
@@ -164,7 +163,6 @@ const loadCameraPoses = async (file: ImportFile, events: Events) => {
     }
 };
 
-
 // initialize file handler events
 const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement) => {
 
@@ -227,20 +225,23 @@ const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement) 
 
     // figure out what the set of files are (ply sequence, document, sogs set, ply) and then import them
     const importFiles = async (files: ImportFile[], animationFrame = false) => {
+        // Filter out hidden files (those starting with '.')
+        files = files.filter(file => !file.filename.startsWith('.'));
+        if (files.length === 0) return [];
         const filenames = files.map(f => f.filename.toLocaleLowerCase());
-
+        const file_ply = files.filter(f => f.filename.toLowerCase().endsWith('.ply'));
+        const filenames_ply = file_ply.map(f => f.filename.toLocaleLowerCase());
+        
         // Check if there's a flame config file in the imported files and load it
         const flameConfigFile = files.find(f => f.filename.toLowerCase() === FLAME_CONFIG_FILENAME.toLowerCase());
         if (flameConfigFile) {
             await loadFlameConfig({ file: flameConfigFile.contents }, events);
         }
-
         const result = [];
 
-        if (isPlySequence(filenames)) {
-            // handle ply sequence - only send PLY files, not flame config
-            const plyFiles = files.filter(f => f.filename.toLowerCase().endsWith('.ply'));
-            events.fire('plysequence.setFrames', plyFiles.map(f => f.contents));
+        if (isPlySequence(filenames_ply)) {
+            // handle ply sequence
+            events.fire('plysequence.setFrames', file_ply.map(f => f.contents));
             events.fire('timeline.frame', 0);
         } else if (isSogs(filenames)) {
             // import sogs files

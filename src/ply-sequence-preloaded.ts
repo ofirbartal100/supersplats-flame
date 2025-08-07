@@ -139,9 +139,16 @@ const registerPreloadedPlySequenceEvents = (events: Events) => {
 
     const preloadFrame = async (frameIndex: number, file: File): Promise<void> => {
         try {
-            const url = URL.createObjectURL(file);
-            const splat = await events.invoke('import', url, file.name, true) as Splat;
-            URL.revokeObjectURL(url);
+            const importFiles = [{
+                filename: file.name,
+                contents: file
+            }];
+            const results = await events.invoke('import', importFiles, true) as Splat[];
+            const splat = results[0];
+            
+            if (!splat) {
+                throw new Error(`Failed to import frame ${frameIndex}: ${file.name}`);
+            }
 
             // Wait for first render to complete
             await firstRender(splat);
