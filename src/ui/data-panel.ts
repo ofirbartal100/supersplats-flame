@@ -19,8 +19,7 @@ const dataFuncs = {
     scale_2: scaleFunc,
     f_dc_0: colorFunc,
     f_dc_1: colorFunc,
-    f_dc_2: colorFunc,
-    opacity: sigmoid
+    f_dc_2: colorFunc
 };
 
 // build a separator label
@@ -341,7 +340,7 @@ class DataPanel extends Panel {
             popupContainer.style.left = `${info.x + 14}px`;
             popupContainer.style.top = `${info.y}px`;
 
-            const binValue = info.value.toFixed(2);
+            const binValue = info.value.toFixed(4);
             const count = info.selected + info.unselected;
             const percentage = (info.total ? count / info.total * 100 : 0).toFixed(2);
 
