@@ -19,7 +19,8 @@ const dataFuncs = {
     scale_2: scaleFunc,
     f_dc_0: colorFunc,
     f_dc_1: colorFunc,
-    f_dc_2: colorFunc
+    f_dc_2: colorFunc,
+    opacity: sigmoid
 };
 
 // build a separator label
